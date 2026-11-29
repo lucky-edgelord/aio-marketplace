@@ -15,6 +15,7 @@ A module is a UTF-8 JSON object in a file called `<id>.module.json`, up to 1 MB.
 | `autoresponders` | `{ "match": contains / word / exact / startswith / endswith, "phrases", "reply" or "replies", "react", "cooldown", "roles", "channels" }` |
 | `timers` | `{ "channel", "every_minutes" or "at": "18:30", "timezone", "order": random / in_turn, "replies", "card" }` |
 | `code` | `{ "entry": "cog", "files": { "cog.py": "…" }, "packages": { "httpx": "httpx>=0.27" } }`. Python whose `entry` module has `setup(bot)`. Needs *Allow modules with code*. |
+| `wasm` | A WebAssembly plugin for Vectiq in Rust: `{ "file": "wasm/<id>-<release>.wasm", "sha256": "…", "commands": [{"name": "…"}], "events": ["message"], "timers": [], "dashboard": {…}, "permissions": {"storage": true, "http": ["api.example.com"]} }`. Runs sandboxed, with only the permissions listed. Needs *Allow modules with code*. A module can have `code` and `wasm` both. The full guide is [writing plugins](https://github.com/lucky-edgelord/vectiq-rs/blob/main/docs/writing-plugins.md). |
 
 Text can use `{user}` `{mention}` `{args}` `{channel}` `{community}` `{members}` `{prefix}` and `{settings.key}`. Nothing else in braces is interpreted.
 

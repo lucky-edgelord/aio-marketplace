@@ -49,8 +49,25 @@ def main() -> int:
             elif f.stat().st_size > MAX_PICTURE:
                 problems.append(f"{path.name}: {pic} is {f.stat().st_size // 1000} KB; keep pictures under "
                                 f"{MAX_PICTURE // 1000} KB")
+        w = m.get("wasm")
+        if isinstance(w, dict):
+            # its plugin build lives next to it (modules/wasm/...); the module's checksum covers the plugin's
+            if w.get("data"):
+                problems.append(f"{path.name}: put the plugin in modules/wasm/ (wasm.file) rather than inside the file")
+            f = ROOT / "modules" / w.get("file", "")
+            if not w.get("file") or not f.is_file():
+                problems.append(f"{path.name}: its plugin {w.get('file', '(wasm.file)')} is missing "
+                                "(publish it with vectiq-rs tools/pack_plugin.py --marketplace modules)")
+            elif fmt.digest(f.read_bytes()) != w.get("sha256"):
+                problems.append(f"{path.name}: modules/{w['file']} doesn't match wasm.sha256 (pack it again)")
+            elif f.stat().st_size > fmt.MAX_WASM_BYTES:
+                problems.append(f"{path.name}: its plugin is {f.stat().st_size // 1000} KB; at most "
+                                f"{fmt.MAX_WASM_BYTES // 1000} KB")
         s = fmt.summary(m)
-        entries.append({**s, "file": path.name, "bytes": len(raw), "sha256": fmt.digest(raw)})
+        entry = {**s, "file": path.name, "bytes": len(raw), "sha256": fmt.digest(raw)}
+        if isinstance(w, dict) and w.get("file") and (ROOT / "modules" / w["file"]).is_file():
+            entry["wasm_bytes"] = (ROOT / "modules" / w["file"]).stat().st_size
+        entries.append(entry)
     for n in notes:
         print("note:", n)
     for p in problems:

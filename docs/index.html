@@ -91,8 +91,14 @@ function icon(m) {
 }
 const pictures = (m) => (m.images || []).filter((i) => media(i.src));
 function card(m) {
-  const counts = [m.commands.length && plural(m.commands.length, "command"), m.autoresponders && plural(m.autoresponders, "autoresponder"),
-    m.timers && plural(m.timers, "timer"), m.files.length && plural(m.files.length, "code file")].filter(Boolean).join(" · ");
+  const runs = m.runs || (m.kind === "code" ? ["python"] : []);
+  const cmds = [...m.commands, ...(m.plugin_commands || [])];
+  const counts = [cmds.length && plural(cmds.length, "command"), m.autoresponders && plural(m.autoresponders, "autoresponder"),
+    m.timers && plural(m.timers, "timer"), m.files.length && plural(m.files.length, "code file"),
+    runs.includes("wasm") && "a WebAssembly plugin"].filter(Boolean).join(" · ");
+  const builds = runs.length === 2 ? "Comes as Python (for Vectiq) and as a sandboxed WebAssembly plugin (for Vectiq in Rust)"
+    : runs[0] === "wasm" ? "A sandboxed WebAssembly plugin, for Vectiq in Rust"
+    : "Runs Python on the bot's computer";
   const pics = pictures(m);
   return el("article", null,
     pics.length ? el("div", { class: "cover" }, el("img", { src: media(pics[0].src), alt: pics[0].caption || "", loading: "lazy" }),
@@ -100,15 +106,16 @@ function card(m) {
     el("div", { class: "row" }, icon(m), el("h3", { class: "grow" }, m.name), el("span", { class: `pill ${m.kind}` }, m.kind === "code" ? "runs code" : "no code")),
     el("p", null, m.summary),
     el("div", { class: "meta" }, [`v${m.release}`, m.author && `by ${m.author}`, counts, kb(m.bytes)].filter(Boolean).join(" · ")),
-    m.commands.length ? el("div", { class: "row" }, m.commands.map((c) => el("code", null, `!${c}`))) : null,
-    m.kind === "code" ? el("div", { class: "warn" }, "Runs Python on the bot's computer: needs “Allow modules with code”.") : null,
-    (m.description || m.settings.length || pics.length > 1) ? el("details", null, el("summary", null, pics.length > 1 ? "More, and pictures" : "More"),
+    cmds.length ? el("div", { class: "row" }, cmds.map((c) => el("code", null, `!${c}`))) : null,
+    m.kind === "code" ? el("div", { class: "warn" }, `${builds}: needs “Allow modules with code”.`) : null,
+    (m.description || m.settings.length || pics.length > 1 || (m.permissions || []).length) ? el("details", null, el("summary", null, pics.length > 1 ? "More, and pictures" : "More"),
       pics.length > 1 ? el("div", { class: "gallery" }, pics.map((i) => el("figure", null,
         el("a", { href: media(i.src), target: "_blank", rel: "noopener" }, el("img", { src: media(i.src), alt: i.caption || "", loading: "lazy" })),
         i.caption ? el("figcaption", null, i.caption) : null))) : null,
       m.description ? el("p", null, m.description) : null,
       m.settings.length ? el("p", null, `Settings: ${m.settings.join(", ")}.`) : null,
-      m.files.length ? el("p", null, `Files: ${m.files.join(", ")}.`) : null) : null,
+      m.files.length ? el("p", null, `Files: ${m.files.join(", ")}.`) : null,
+      (m.permissions || []).length ? el("p", null, `Its plugin may: ${m.permissions.join("; ")}.`) : null) : null,
     m.tags.length ? el("div", { class: "row" }, m.tags.map((t) => el("span", { class: "pill" }, t))) : null,
     el("div", { class: "row", style: "margin-top:auto" }, el("code", null, `!module get ${m.id}`), el("span", { class: "grow" }),
       el("a", { class: "btn ghost", href: RAW + m.file, download: m.file }, "Download")));

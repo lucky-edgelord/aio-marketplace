@@ -1,0 +1,57 @@
+{
+  "format": "vectiq-module",
+  "version": 1,
+  "id": "hello_plugin",
+  "name": "Hello (plugin)",
+  "summary": "Greets people, remembers how often, and tells dad jokes.",
+  "group": "Fun",
+  "release": "1.0.0",
+  "description": "An example WebAssembly plugin for the Rust version of Vectiq. `!hello` greets people and remembers how often, `!dadjoke` fetches a joke from icanhazdadjoke.com, and its dashboard page shows the counts with a button to reset them. Its source is in vectiq-rs examples/plugins/hello.",
+  "author": "Vectiq",
+  "license": "MIT",
+  "homepage": "https://github.com/lucky-edgelord/vectiq-rs/tree/main/examples/plugins/hello",
+  "tags": [
+    "example",
+    "plugin"
+  ],
+  "icon": "👋",
+  "settings": [
+    {
+      "key": "greeting",
+      "label": "Greeting",
+      "type": "text",
+      "help": "What !hello starts with",
+      "default": "Hello"
+    }
+  ],
+  "wasm": {
+    "api": 1,
+    "file": "wasm/hello_plugin-1.0.0.wasm",
+    "sha256": "765b63abddc4e1fa9df13295b8c26e40d2be2fe4ce919ad13f51fb5ccbc91263",
+    "commands": [
+      {
+        "name": "hello",
+        "aliases": [
+          "hi"
+        ],
+        "help": "Say hello (I remember how often)"
+      },
+      {
+        "name": "dadjoke",
+        "help": "A dad joke"
+      }
+    ],
+    "dashboard": {
+      "label": "Hello",
+      "icon": "👋",
+      "scope": "community",
+      "owner_only": false
+    },
+    "permissions": {
+      "http": [
+        "icanhazdadjoke.com"
+      ],
+      "storage": true
+    }
+  }
+}

@@ -42,6 +42,19 @@ MAX_IMAGES = 6
 CODE_SUFFIXES = (".py", ".json", ".txt", ".md", ".toml", ".yaml", ".yml", ".csv")
 PRIVATE_HINTS = ("token", "secret", "password", "apikey", "api_key", "nsec", "cookie", "webhook")
 
+# WebAssembly plugins (the "wasm" section): run by the Rust version of Vectiq, checked the same way here so a
+# module one bot accepts the other does too. The Python bot never runs them; it keeps the section when installing.
+WASM_API = 1
+MAX_WASM_BYTES = 8_000_000
+WASM_EVENTS = ("message", "reactions", "members")
+WASM_MODERATE = ("delete", "kick", "ban", "timeout")
+WASM_PERMS = ("manage_messages", "kick", "ban", "manage_roles", "manage_channels", "manage_community")
+WASM_FILE_RE = re.compile(r"^[A-Za-z0-9_./-]+\.wasm$")
+HOST_LABEL_RE = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")
+SECRET_RE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
+SHA_RE = re.compile(r"^[0-9a-f]{64}$")
+KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+
 
 @dataclass
 class Result:
@@ -417,13 +430,152 @@ def _code(c: _Ctx, raw: Any) -> dict | None:
     return out
 
 
+def _host_ok(h: str) -> bool:
+    h = h[2:] if h.startswith("*.") else h
+    labels = h.split(".")
+    return len(labels) >= 2 and len(h) <= 253 and all(HOST_LABEL_RE.match(x) for x in labels)
+
+
+def _secret_ok(s: str) -> bool:
+    return bool(SECRET_RE.match(s)) and "NSEC" not in s
+
+
+def _wasm(c: _Ctx, raw: Any, data_commands: list[dict]) -> dict | None:
+    """The plugin section, checked exactly as the Rust bot checks it (src/jsonmods/fmt.rs)."""
+    if not isinstance(raw, dict):
+        c.errors.append('"wasm" should be an object')
+        return None
+    out: dict[str, Any] = {}
+    api = raw.get("api", 1)
+    api = api if isinstance(api, int) and not isinstance(api, bool) else 1
+    if api > WASM_API:
+        c.errors.append(f"its plugin needs a newer Vectiq (plugin API {api})")
+    out["api"] = max(api, 1)
+    file = c.text("wasm.file", raw.get("file"), 200).strip()
+    data = raw.get("data").strip() if isinstance(raw.get("data"), str) else ""
+    if not file and not data:
+        c.errors.append('"wasm" needs "file" (the .wasm next to it) or "data" (the .wasm as base64)')
+    if file:
+        if WASM_FILE_RE.match(file) and not file.startswith("/") and ".." not in file and "//" not in file:
+            out["file"] = file
+        else:
+            c.errors.append(f"wasm.file {file!r} should be a relative path to a .wasm file")
+    if data:
+        import base64
+        import binascii
+        try:
+            blob = base64.b64decode(data, validate=True)
+        except (binascii.Error, ValueError):
+            c.errors.append("wasm.data isn't base64")
+        else:
+            if len(blob) <= MAX_WASM_BYTES:
+                out["data"] = data
+            else:
+                c.errors.append(f"its plugin is {len(blob) // 1000} KB; at most {MAX_WASM_BYTES // 1000} KB")
+    sha = raw.get("sha256") if isinstance(raw.get("sha256"), str) else ""
+    if SHA_RE.match(sha):
+        out["sha256"] = sha
+    else:
+        c.errors.append("wasm.sha256 should be the plugin file's SHA-256 (64 lowercase hex characters)")
+
+    taken = {n for d in data_commands for n in [d["name"], *d.get("aliases", [])]}
+    cmds, seen = [], set()
+    for i, cmd in enumerate((raw.get("commands") or [])[:50] if isinstance(raw.get("commands"), list) else []):
+        at = f"wasm.commands[{i}]"
+        cmd = cmd if isinstance(cmd, dict) else {}
+        name = c.text(f"{at}.name", cmd.get("name"), 32).strip().lower()
+        if not NAME_RE.match(name):
+            c.errors.append(f'{at}: "name" {name!r} should be 1–32 of a-z 0-9 _ -')
+            continue
+        aliases = [a.lower() for a in c.texts(f"{at}.aliases", cmd.get("aliases"), 10, 32) if NAME_RE.match(a.lower())]
+        dup = next((n for n in [name, *aliases] if n in seen or n in taken), None)
+        if dup:
+            c.errors.append(f"{at}: !{dup} is declared twice")
+            continue
+        seen.update([name, *aliases])
+        o: dict[str, Any] = {"name": name}
+        if aliases:
+            o["aliases"] = aliases
+        for k, limit in (("help", 200), ("usage", 100)):
+            t = c.text(f"{at}.{k}", cmd.get(k), limit).strip()
+            if t:
+                o[k] = t
+        for k in ("guild_only", "owner"):
+            if cmd.get(k) is True:
+                o[k] = True
+        perm = cmd.get("perm")
+        if isinstance(perm, str):
+            if perm in WASM_PERMS:
+                o["perm"] = perm
+            else:
+                c.errors.append(f'{at}: "perm" {perm!r} should be one of {", ".join(WASM_PERMS)}')
+        cmds.append(o)
+    if cmds:
+        out["commands"] = cmds
+    events = []
+    for e in c.texts("wasm.events", raw.get("events"), 10, 20):
+        if e in WASM_EVENTS:
+            events.append(e)
+        else:
+            c.warnings.append(f"wasm.events: {e!r} isn't an event Vectiq sends (message, reactions, members); ignored")
+    if events:
+        out["events"] = events
+    timers = []
+    for i, t in enumerate((raw.get("timers") or [])[:10] if isinstance(raw.get("timers"), list) else []):
+        t = t if isinstance(t, dict) else {}
+        tid = c.text(f"wasm.timers[{i}].id", t.get("id"), 32).strip()
+        every = t.get("every_minutes")
+        if not KEY_RE.match(tid) or not isinstance(every, int) or isinstance(every, bool) or not 1 <= every <= 10080:
+            c.errors.append(f'wasm.timers[{i}] needs an "id" (a-z 0-9 _) and "every_minutes" from 1 to 10080')
+            continue
+        timers.append({"id": tid, "every_minutes": every})
+    if timers:
+        out["timers"] = timers
+    d = raw.get("dashboard")
+    if isinstance(d, dict):
+        label = c.text("wasm.dashboard.label", d.get("label"), 40).strip()
+        icon = c.text("wasm.dashboard.icon", d.get("icon"), 8).strip()
+        scope = d.get("scope") if isinstance(d.get("scope"), str) else "community"
+        if scope not in ("community", "bot"):
+            c.errors.append('wasm.dashboard.scope should be "community" or "bot"')
+        out["dashboard"] = {"label": label or "Plugin", "icon": icon or "◆", "scope": scope,
+                            "owner_only": d.get("owner_only") is True}
+    p = raw.get("permissions") if isinstance(raw.get("permissions"), dict) else {}
+    perms: dict[str, Any] = {}
+    http = [h.strip().lower() for h in c.texts("wasm.permissions.http", p.get("http"), 20, 253)]
+    for h in http:
+        if not _host_ok(h):
+            c.errors.append(f"wasm.permissions.http: {h!r} should be a host name like api.example.com or *.example.com")
+    if http:
+        perms["http"] = http
+    for k in ("storage", "members", "dm", "roles"):
+        if p.get(k) is True:
+            perms[k] = True
+    moderate = c.texts("wasm.permissions.moderate", p.get("moderate"), 4, 10)
+    for a in moderate:
+        if a not in WASM_MODERATE:
+            c.errors.append(f"wasm.permissions.moderate: {a!r} should be one of delete, kick, ban, timeout")
+    if moderate:
+        perms["moderate"] = moderate
+    secrets = c.texts("wasm.permissions.secrets", p.get("secrets"), 10, 64)
+    for x in secrets:
+        if not _secret_ok(x):
+            c.errors.append(f"wasm.permissions.secrets: {x!r} should be an .env name like MY_API_KEY (never the bot's own key)")
+    if secrets:
+        perms["secrets"] = secrets
+    out["permissions"] = perms
+    return out
+
+
 def validate(raw: Any, *, reserved: tuple[str, ...] = ()) -> Result:
     """Check a module (parsed JSON, or its text). ``reserved`` are ids that may not be used (built-in modules)."""
     c = _Ctx()
     if isinstance(raw, (bytes, str)):
         data = raw.encode("utf-8") if isinstance(raw, str) else raw
-        if len(data) > MAX_FILE_BYTES:
-            return Result(False, None, [f"the file is {len(data) // 1000} KB; at most {MAX_FILE_BYTES // 1000} KB"])
+        carries_plugin = b'"wasm": ' in data or b'"wasm":{' in data     # its plugin inside, as base64
+        limit = MAX_FILE_BYTES + MAX_WASM_BYTES * 4 // 3 + 1000 if carries_plugin else MAX_FILE_BYTES
+        if len(data) > limit:
+            return Result(False, None, [f"the file is {len(data) // 1000} KB; at most {limit // 1000} KB"])
         try:
             raw = json.loads(data.decode("utf-8-sig"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -482,11 +634,15 @@ def validate(raw: Any, *, reserved: tuple[str, ...] = ()) -> Result:
     code = _code(c, raw.get("code"))
     if code:
         mod["code"] = code
+    if raw.get("wasm") is not None:
+        wasm = _wasm(c, raw.get("wasm"), mod.get("commands", []))
+        if wasm:
+            mod["wasm"] = wasm
     for ref in sorted(set(re.findall(r"\{settings\.([a-z0-9_]+)\}", json.dumps({k: mod.get(k) for k in
                                                                                 ("commands", "autoresponders", "timers")})))):
         if ref not in by_key:
             c.warnings.append(f"{{settings.{ref}}} is used but there is no setting {ref!r}; it will show as written")
-    if not c.errors and not any(mod.get(k) for k in ("commands", "autoresponders", "timers", "code")):
+    if not c.errors and not any(mod.get(k) for k in ("commands", "autoresponders", "timers", "code", "wasm")):
         c.errors.append("the module does nothing: give it commands, autoresponders, timers or code")
     if c.errors:
         return Result(False, None, c.errors, c.warnings)
@@ -497,8 +653,43 @@ def validate(raw: Any, *, reserved: tuple[str, ...] = ()) -> Result:
 
 
 def kind(module: dict) -> str:
-    """``code`` if it runs Python, else ``data`` (commands, autoresponders and timers only)."""
-    return "code" if module.get("code") else "data"
+    """``code`` if it runs code (Python, a WebAssembly plugin or both), else ``data``."""
+    return "code" if runs(module) else "data"
+
+
+def runs(module: dict) -> list[str]:
+    """What its code runs on: ``python`` (this bot), ``wasm`` (the Rust bot), both or neither."""
+    return [r for r, k in (("python", "code"), ("wasm", "wasm")) if module.get(k)]
+
+
+def permission_lines(module: dict) -> list[str]:
+    """What a module's plugin may do, in plain words (the same lines the Rust bot shows)."""
+    w = module.get("wasm")
+    if not isinstance(w, dict):
+        return []
+    p = w.get("permissions") or {}
+    events = w.get("events") or []
+    out = ["Post, reply and react in the chats it's used in"]
+    if "message" in events:
+        out.append("Read every message in the chats the bot is in")
+    if "reactions" in events:
+        out.append("See reactions")
+    if "members" in events or p.get("members") is True:
+        out.append("See who is in a community, and who joins and leaves")
+    if p.get("dm") is True:
+        out.append("Send people direct messages")
+    if p.get("roles") is True:
+        out.append("Give and take roles")
+    if p.get("moderate"):
+        words = {"delete": "delete messages", "kick": "kick", "ban": "ban"}
+        out.append("Moderate: " + ", ".join(words.get(a, "time out") for a in p["moderate"]))
+    if p.get("storage") is True:
+        out.append("Keep its own data (up to 10 MB)")
+    if p.get("http"):
+        out.append("Reach the internet: " + ", ".join(p["http"]))
+    if p.get("secrets"):
+        out.append("Read from the bot's .env: " + ", ".join(p["secrets"]))
+    return out
 
 
 def summary(module: dict) -> dict:
@@ -514,6 +705,8 @@ def summary(module: dict) -> dict:
         "settings": [s["label"] for s in module.get("settings", [])],
         "files": sorted(module.get("code", {}).get("files", {})),
         "packages": sorted(module.get("code", {}).get("packages", {}).values()),
+        "runs": runs(module), "permissions": permission_lines(module),
+        "plugin_commands": [c["name"] for c in (module.get("wasm") or {}).get("commands", [])],
     }
 
 

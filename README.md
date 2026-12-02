@@ -29,7 +29,7 @@ Code comes in two builds:
 - **Python** for [Vectiq](https://github.com/lucky-edgelord/aio-vector-bot). It runs on the bot's computer.
 - **A WebAssembly plugin** for [Vectiq in Rust](https://github.com/lucky-edgelord/vectiq-rs). It runs in a sandbox, with only the permissions it lists.
 
-A module can carry both, so one entry works on either bot. The catalog says which builds each module has, and each bot marks the ones it can't run. The marketplace's own Python modules (Vectoria, Kitsune, Fable and the rest) are built into the Rust version, so there *Get* just switches them on.
+A module can carry both, so one entry works on either of those bots. The catalog says which builds each module has, and each bot marks the ones it can't run. Modules without code run on every version, including [Vectiq in JavaScript](https://github.com/lucky-edgelord/vectiq-js). The marketplace's own Python modules (Vectoria, Kitsune, Fable and the rest) are built into the Rust and JavaScript versions, so there *Get* just switches them on.
 
 ## How it works
 

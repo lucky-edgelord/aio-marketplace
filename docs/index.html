@@ -58,7 +58,7 @@ footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 24px 0 48
 <header><div class="wrap">
   <div class="brace">{ "format": "vectiq-module" }</div>
   <h1>Vectiq Marketplace</h1>
-  <p class="lead">Modules for <a href="https://github.com/lucky-edgelord/aio-vector-bot">Vectiq</a>, the all-in-one bot for Vector communities. Every module is one JSON file: commands, autoresponders and timers, and sometimes a little Python.</p>
+  <p class="lead">Modules for <a href="https://github.com/lucky-edgelord/aio-vector-bot">Vectiq</a>, the all-in-one bot for Vector communities. Every module is one JSON file: commands, autoresponders and timers, and sometimes a little Python. Modules without code run in every version of Vectiq, including the JavaScript one.</p>
   <div class="steps"><span><b>Dashboard:</b> Marketplace → Browse → Get</span><span><b>Chat:</b> <code>!module get &lt;id&gt;</code></span><span><b>Terminal:</b> <code>vectiq --import-module file.module.json</code></span></div>
 </div></header>
 <main class="wrap">
@@ -66,7 +66,7 @@ footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 24px 0 48
   <div id="list" aria-live="polite"><p class="empty">Loading…</p></div>
 </main>
 <footer><div class="wrap">
-  Make your own: start from the template or ask an AI with the prompt in <a href="https://github.com/lucky-edgelord/aio-marketplace/blob/main/CONTRIBUTING.md">CONTRIBUTING</a>, then open a pull request. Vectiq checks each file against the checksum in <a href="catalog.json">catalog.json</a> before it uses it. Modules marked “runs code” contain Python that runs on the bot's computer; Vectiq only installs them when its owner allows it.
+  Make your own: start from the template or ask an AI with the prompt in <a href="https://github.com/lucky-edgelord/aio-marketplace/blob/main/CONTRIBUTING.md">CONTRIBUTING</a>, then open a pull request. Vectiq checks each file against the checksum in <a href="catalog.json">catalog.json</a> before it uses it. Modules marked “runs code” contain Python or a WebAssembly plugin; Vectiq only installs them when its owner allows it. The JavaScript version runs no code modules: it has the marketplace's own modules built in.
 </div></footer>
 <script>
 "use strict";

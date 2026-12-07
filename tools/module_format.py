@@ -1,4 +1,4 @@
-# Copied unchanged from aio-vector-bot (src/vectiq/jsonmods/fmt.py) by tools/sync_format.sh. Don't edit it here.
+# Copied unchanged from vectiq-py (src/vectiq/jsonmods/fmt.py) by tools/sync_format.sh. Don't edit it here.
 """The JSON module format: reading, checking and describing ``*.module.json`` files.
 
 Like a Lilith Learning Lab course, a module file is plain JSON that people (or an AI) can write by hand, and the

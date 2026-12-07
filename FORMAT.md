@@ -1,6 +1,6 @@
 # The module format (version 1)
 
-A module is a UTF-8 JSON object in a file called `<id>.module.json`, up to 1 MB. The full guide, with examples, is in the [Vectiq docs](https://lucky-edgelord.github.io/aio-vector-bot/json-modules.html). [`template.module.json`](template.module.json) shows every part except code.
+A module is a UTF-8 JSON object in a file called `<id>.module.json`, up to 1 MB. The full guide, with examples, is in the [Vectiq docs](https://lucky-edgelord.github.io/vectiq-py/json-modules.html). [`template.module.json`](template.module.json) shows every part except code.
 
 | Key | |
 |---|---|

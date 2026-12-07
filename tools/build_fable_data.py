@@ -22,7 +22,7 @@ BANDS = [(0.04, 5), (0.14, 4), (0.38, 3), (0.70, 2)]
 
 def fetch(page: int) -> list:
     body = json.dumps({"query": QUERY, "variables": {"page": page}}).encode()
-    req = urllib.request.Request(URL, data=body, headers={"Content-Type": "application/json", "User-Agent": "aio-marketplace"})
+    req = urllib.request.Request(URL, data=body, headers={"Content-Type": "application/json", "User-Agent": "vectiq-marketplace"})
     for attempt in range(5):
         try:
             with urllib.request.urlopen(req, timeout=40) as r:

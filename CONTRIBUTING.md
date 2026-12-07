@@ -36,14 +36,14 @@ The module I want:
 
 ## The checker
 
-`tools/module_format.py` is an unchanged copy of the checker Vectiq itself uses, so a module that passes here is accepted by the bot. Refresh it with `tools/sync_format.sh path/to/aio-vector-bot`.
+`tools/module_format.py` is an unchanged copy of the checker Vectiq itself uses, so a module that passes here is accepted by the bot. Refresh it with `tools/sync_format.sh path/to/vectiq-py`.
 
 ## Adding a WebAssembly plugin
 
 Build it as [writing plugins](https://github.com/lucky-edgelord/vectiq-rs/blob/main/docs/writing-plugins.md) explains. Then, from a checkout of vectiq-rs:
 
 ```sh
-python3 tools/pack_plugin.py my.module.json target/wasm32-wasip2/release/my.wasm --marketplace ../aio-marketplace/modules
+python3 tools/pack_plugin.py my.module.json target/wasm32-wasip2/release/my.wasm --marketplace ../vectiq-marketplace/modules
 ```
 
 That puts the plugin in `modules/wasm/<id>-<release>.wasm` and its manifest in `modules/<id>.module.json`, with the checksum filled in. Run `python3 tools/make_catalog.py`, which checks that the plugin is there and matches. To give a Python module a plugin build too, add the `wasm` section to its file the same way.

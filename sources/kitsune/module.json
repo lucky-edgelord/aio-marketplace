@@ -69,7 +69,7 @@
       "key": "sprites_url",
       "label": "Sprite host",
       "type": "text",
-      "default": "https://raw.githubusercontent.com/lucky-edgelord/aio-marketplace/main/modules/media/kitsune/sprites/",
+      "default": "https://raw.githubusercontent.com/lucky-edgelord/vectiq-marketplace/main/modules/media/kitsune/sprites/",
       "help": "Where her 20 sprite frames are downloaded from, once. A folder path on the bot's computer works too (mood/frame.webp)."
     },
     {

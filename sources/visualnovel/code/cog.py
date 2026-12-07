@@ -19,7 +19,7 @@ from . import scene, story
 from .store import Store
 
 log = logging.getLogger("vectiq.visualnovel")
-DEFAULT_ASSETS = "https://raw.githubusercontent.com/lucky-edgelord/aio-marketplace/main/modules/media/visualnovel/assets/"
+DEFAULT_ASSETS = "https://raw.githubusercontent.com/lucky-edgelord/vectiq-marketplace/main/modules/media/visualnovel/assets/"
 ASSET_FILES = (["OpenSansEmoji.ttf", "ui/chat.webp"] + [f"backgrounds/{p}.webp" for p in scene.PLACES]
                + [f"sprites/{m}.webp" for m in scene.MOODS])
 PREV, NEXT, MAP = "◀️", "▶️", "🗺️"

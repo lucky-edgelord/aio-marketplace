@@ -18,7 +18,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import module_format as fmt  # noqa: E402
 
-REPO = "lucky-edgelord/aio-marketplace"
+REPO = "lucky-edgelord/vectiq-marketplace"
 MAX_PICTURE = 800_000
 RESERVED = tuple(json.loads((HERE / "reserved.json").read_text()))
 

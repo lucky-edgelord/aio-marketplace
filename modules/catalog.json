@@ -1,7 +1,7 @@
 {
  "format": "vectiq-catalog",
  "version": 1,
- "repo": "lucky-edgelord/aio-marketplace",
+ "repo": "lucky-edgelord/vectiq-marketplace",
  "groups": [
   "Community",
   "Education",
@@ -181,8 +181,8 @@
    "permissions": [],
    "plugin_commands": [],
    "file": "quantum.module.json",
-   "bytes": 95435,
-   "sha256": "2c0377bae871bb1b2c804d159e7e74474099360cab41ace7538ffc9671a3a229"
+   "bytes": 95438,
+   "sha256": "7f6adb69a3ace10f2541bb3230ed0a5bc6586ecd055337c8939aa7320a0e2033"
   },
   {
    "id": "magic_8ball",
@@ -228,7 +228,7 @@
    "release": "1.0.0",
    "author": "lucky-edgelord",
    "license": "MIT",
-   "homepage": "https://lucky-edgelord.github.io/aio-marketplace/",
+   "homepage": "https://lucky-edgelord.github.io/vectiq-marketplace/",
    "tags": [
     "fun",
     "images",
@@ -282,8 +282,8 @@
    "permissions": [],
    "plugin_commands": [],
    "file": "reactions.module.json",
-   "bytes": 35485,
-   "sha256": "a008067c135172dd3766461ea3be52d2f439fe66965be8a4bf037f4cd7691468"
+   "bytes": 35494,
+   "sha256": "e3081d8267647eb770ba79d103de69671fbb498fa6bbe808b7534e885b6ca2b0"
   },
   {
    "id": "fable",
@@ -518,8 +518,8 @@
    "permissions": [],
    "plugin_commands": [],
    "file": "kitsune.module.json",
-   "bytes": 107345,
-   "sha256": "a3fb70105427ada31590e436fd952953a84483e77dc95597ae1ca3db1545ad75"
+   "bytes": 107351,
+   "sha256": "95e669ce97c0726d4303806a9a0e0ec7526ebde8879875125a3cd2e99c131f6c"
   },
   {
    "id": "vectoria",
@@ -530,7 +530,7 @@
    "release": "1.1.0",
    "author": "lucky-edgelord",
    "license": "MIT",
-   "homepage": "https://lucky-edgelord.github.io/aio-marketplace/",
+   "homepage": "https://lucky-edgelord.github.io/vectiq-marketplace/",
    "tags": [
     "ai",
     "assistant",
@@ -601,8 +601,8 @@
    "permissions": [],
    "plugin_commands": [],
    "file": "vectoria.module.json",
-   "bytes": 450722,
-   "sha256": "0f875516fb150815fbd447f98c38ecbe64e8a72384514e9da544afdad8424a42"
+   "bytes": 450725,
+   "sha256": "830124eb8f996975e76f7792900b55b85cc4a4970e7f0da928b3acd19cfb2606"
   },
   {
    "id": "visualnovel",
@@ -665,8 +665,8 @@
    "permissions": [],
    "plugin_commands": [],
    "file": "visualnovel.module.json",
-   "bytes": 34901,
-   "sha256": "693126582b71d481c11b59b045c902ecef8989f3821432bec0abdea32c3b44d2"
+   "bytes": 34904,
+   "sha256": "eec7d3939c1a1c4680703440a107494d0077a423035eb5d121c239f4a6431b94"
   },
   {
    "id": "ai_automod",

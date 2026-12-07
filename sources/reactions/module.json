@@ -9,7 +9,7 @@
   "description": "Reactions without any reaction service: the bot decides in Python. Write your own trigger words and phrases per category (one line each, like “happy@80: yay, good news”, where @80 is that line's own chance), or switch on the general mode, where mentioning a mood (sad, thinking, surprised, dance, lunch…) is enough. Pick words, category or both, set how likely a trigger is to fire, the cooldown per channel, which categories and channels are allowed, and whether the bot replies or just posts.\n\n15 categories: angry, calm-down, confused, dance, embarrassed-nervous, happy, lunch-break-time, misc, no, pre-exercise, sad, smug, surprised, thinking, yes. Commands: !react [category], !reactions, and for owners !reactadd and !reactremove.\n\nThe pictures aren't inside this module: 300+ reaction pictures, all optimized to 512×512 and under 1 MB, are downloaded once from this marketplace when first needed and cached. You can also use your own folder (data/reactions/images/<category>/, or another folder in Settings). The pictures come from the shadorki/anime-reaction-api collection and belong to their artists. This module runs Python, so it needs Settings → Marketplace → Allow modules with code.",
   "author": "lucky-edgelord",
   "license": "MIT",
-  "homepage": "https://lucky-edgelord.github.io/aio-marketplace/",
+  "homepage": "https://lucky-edgelord.github.io/vectiq-marketplace/",
   "tags": [
     "fun",
     "images",
@@ -141,7 +141,7 @@
       "key": "base_url",
       "label": "Picture host",
       "type": "text",
-      "default": "https://raw.githubusercontent.com/lucky-edgelord/aio-marketplace/main/modules/media/reactions/pictures/",
+      "default": "https://raw.githubusercontent.com/lucky-edgelord/vectiq-marketplace/main/modules/media/reactions/pictures/",
       "private": true,
       "help": "Where the pictures are downloaded from, as <host>/<category>/<picture>. Default: this marketplace."
     },

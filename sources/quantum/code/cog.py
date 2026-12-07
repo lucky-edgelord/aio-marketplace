@@ -24,7 +24,7 @@ from . import qtext, render
 from .safepy import Runner, SnippetError
 
 log = logging.getLogger("vectiq.quantum")
-DEFAULT_ASSETS = "https://raw.githubusercontent.com/lucky-edgelord/aio-marketplace/main/modules/media/quantum/assets/"
+DEFAULT_ASSETS = "https://raw.githubusercontent.com/lucky-edgelord/vectiq-marketplace/main/modules/media/quantum/assets/"
 ASSET_FILES = ["IBMPlexSans-Regular.ttf", "IBMPlexSans-SemiBold.ttf", "IBMPlexMono-Regular.ttf",
                "IBMPlexMono-SemiBold.ttf", "quantum-web-lab.xdc"]
 FENCE = re.compile(r"```(?:([^\s`]+)\n|\n?)(.*?)```", re.S)

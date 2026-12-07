@@ -1,8 +1,8 @@
-# aio-marketplace
+# vectiq-marketplace
 
-Modules for [Vectiq](https://github.com/lucky-edgelord/aio-vector-bot), the all-in-one bot for [Vector](https://vectorapp.io) communities. A module is **one JSON file**: commands, autoresponders and timers that Vectiq runs for you, and sometimes a little Python.
+Modules for [Vectiq](https://github.com/lucky-edgelord/vectiq-py), the all-in-one bot for [Vector](https://vectorapp.io) communities. A module is **one JSON file**: commands, autoresponders and timers that Vectiq runs for you, and sometimes a little Python.
 
-**Website:** <https://lucky-edgelord.github.io/aio-marketplace/>
+**Website:** <https://lucky-edgelord.github.io/vectiq-marketplace/>
 
 ## Getting a module
 
@@ -26,7 +26,7 @@ Modules for [Vectiq](https://github.com/lucky-edgelord/aio-vector-bot), the all-
 Modules without code only do what Vectiq knows how to do with data: answer commands, reply or react to phrases, and post on a timer. Modules marked **runs code** carry code, and Vectiq only installs them when its owner turns on *Settings → Marketplace → Allow modules with code*.
 
 Code comes in two builds:
-- **Python** for [Vectiq](https://github.com/lucky-edgelord/aio-vector-bot). It runs on the bot's computer.
+- **Python** for [Vectiq](https://github.com/lucky-edgelord/vectiq-py). It runs on the bot's computer.
 - **A WebAssembly plugin** for [Vectiq in Rust](https://github.com/lucky-edgelord/vectiq-rs). It runs in a sandbox, with only the permissions it lists.
 
 A module can carry both, so one entry works on either of those bots. The catalog says which builds each module has, and each bot marks the ones it can't run. Modules without code run on every version, including [Vectiq in JavaScript](https://github.com/lucky-edgelord/vectiq-js). The marketplace's own Python modules (Vectoria, Kitsune, Fable and the rest) are built into the Rust and JavaScript versions, so there *Get* just switches them on.

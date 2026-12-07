@@ -20,7 +20,7 @@ from . import engine
 
 log = logging.getLogger("vectiq.reactions")
 IMAGE_EXT = (".gif", ".png", ".jpg", ".jpeg", ".webp")
-DEFAULT_BASE = "https://raw.githubusercontent.com/lucky-edgelord/aio-marketplace/main/modules/media/reactions/pictures/"
+DEFAULT_BASE = "https://raw.githubusercontent.com/lucky-edgelord/vectiq-marketplace/main/modules/media/reactions/pictures/"
 EMOJI = {"angry": "😠", "calm-down": "😌", "confused": "😕", "dance": "💃", "embarrassed-nervous": "😅",
          "happy": "😄", "lunch-break-time": "🍱", "misc": "✨", "no": "🙅", "pre-exercise": "💪", "sad": "😢",
          "smug": "😏", "surprised": "😲", "thinking": "🤔", "yes": "👍"}
